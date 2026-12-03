@@ -1,0 +1,35 @@
+{
+  "name": "scribe",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "icons": "node scripts/icons.mjs"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "@tsconfig/svelte": "^5.0.9",
+    "svelte": "^5.60.0",
+    "svelte-check": "^4.7.9",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "@capacitor-mlkit/document-scanner": "^8.2.2",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/share": "^8.0.3",
+    "@fontsource-variable/instrument-sans": "^5.3.0",
+    "@fontsource-variable/newsreader": "^5.3.0",
+    "@phosphor-icons/core": "^2.1.1",
+    "dompurify": "^3.5.1",
+    "marked": "^18.4.0"
+  }
+}

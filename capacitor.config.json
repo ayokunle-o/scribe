@@ -1,0 +1,7 @@
+{
+  "appId": "com.ayokunleoriolowo.scribe",
+  "appName": "Scribe",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#F6F2E9" },
+  "ios": { "backgroundColor": "#F6F2E9", "contentInset": "always" }
+}

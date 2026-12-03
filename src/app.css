@@ -1,0 +1,144 @@
+/* Scribe.
+   What it's for: turning a page of handwriting into notes you can use. You point it at paper; it hands back text.
+   How it should feel: a quiet desk. Warm paper, black ink, one blue pen. The note is the brightest, calmest thing on
+   screen and the interface steps back once it arrives. Nothing glows, nothing sparkles; the AI is a tool, not the show.
+
+   Two typefaces with separate jobs. Newsreader (a reading serif) sets the notes and titles, because notes are for
+   reading. Instrument Sans sets everything you press, type into or scan past.
+   One accent: ink blue, for the single main action on a screen, links, focus and progress. Status colours are for
+   status only. Dark mode is carbon paper: the same layout, the light turned down. */
+
+:root, [data-theme='light'] {
+  --bg: #f6f2e9;            /* the desk / paper */
+  --surface: #fbf9f4;       /* cards, the note sheet */
+  --raised: #ffffff;        /* dialogs, menus */
+  --field: #efeae0;         /* inputs, segmented controls, secondary fills */
+  --hover: #e7e1d4;
+  --strong: #d6cfbf;
+  --text: #1b1a17;          /* ink */
+  --text-2: #4f4b43;        /* descriptions */
+  --text-3: #6b665c;        /* hints, timestamps (AA on paper) */
+  --line: rgba(27, 26, 23, .09);
+  --line-strong: rgba(27, 26, 23, .17);
+  --accent: #2b3fd6;        /* ink blue: the main action, focus, progress, the typed line in the logo */
+  --accent-hi: #2232bd;
+  --accent-soft: rgba(43, 63, 214, .09);
+  --accent-text: #2b3fd6;   /* links and blue text */
+  --on-accent: #ffffff;
+  --ok: #276d43;
+  --ok-soft: rgba(44, 122, 75, .1);
+  --warn: #8a5a00;
+  --warn-soft: rgba(176, 120, 0, .12);
+  --alarm: #b3362b;
+  --alarm-soft: rgba(179, 54, 43, .09);
+  --on-alarm: #ffffff;
+  --scrim: rgba(27, 26, 23, .36);
+  --shadow-1: 0 1px 2px rgba(27, 26, 23, .05), 0 1px 1px rgba(27, 26, 23, .03);
+  --shadow-float: 0 18px 48px rgba(27, 26, 23, .16), 0 2px 6px rgba(27, 26, 23, .06);
+  --page-shadow: 0 1px 0 rgba(27, 26, 23, .04), 0 8px 24px rgba(27, 26, 23, .07);
+  --snack-bg: #1b1a17;
+  --snack-text: #f6f2e9;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: #141413;
+  --surface: #1b1b19;
+  --raised: #242421;
+  --field: #2a2a27;
+  --hover: #34342f;
+  --strong: #45453f;
+  --text: #edeae2;
+  --text-2: #b3afa5;
+  --text-3: #959186;
+  --line: rgba(237, 234, 226, .08);
+  --line-strong: rgba(237, 234, 226, .15);
+  --accent: #8e9cff;
+  --accent-hi: #a6b1ff;
+  --accent-soft: rgba(142, 156, 255, .13);
+  --accent-text: #a6b1ff;
+  --on-accent: #10153d;
+  --ok: #7fcf9c;
+  --ok-soft: rgba(127, 207, 156, .12);
+  --warn: #e5b45a;
+  --warn-soft: rgba(229, 180, 90, .12);
+  --alarm: #f08b80;
+  --alarm-soft: rgba(240, 139, 128, .12);
+  --on-alarm: #2a0c08;
+  --scrim: rgba(0, 0, 0, .55);
+  --shadow-1: none;
+  --shadow-float: 0 18px 48px rgba(0, 0, 0, .5);
+  --page-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+  --snack-bg: #edeae2;
+  --snack-text: #141413;
+  color-scheme: dark;
+}
+
+:root {
+  --sans: 'Instrument Sans Variable', 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: 'Newsreader Variable', 'Newsreader', Georgia, 'Times New Roman', serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Radii: soft, never pill-round except chips. */
+  --r-xs: 6px; --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 26px; --r-pill: 999px;
+
+  /* Space: 4px grid. */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px; --s16: 64px;
+
+  /* Motion: one easing, three durations. Things settle; nothing bounces. */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --fast: 120ms; --base: 220ms; --slow: 380ms;
+
+  --measure: 680px;          /* reading width for notes */
+  --app-w: 1040px;           /* widest the app ever gets */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 22px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --fast: 0ms; --base: 0ms; --slow: 0ms; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 0ms !important; scroll-behavior: auto !important; }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+body { overscroll-behavior-y: none; }
+#app { min-height: 100dvh; }
+button, input, textarea, select { font: inherit; color: inherit; }
+img { display: block; max-width: 100%; }
+a { color: var(--accent-text); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+::selection { background: var(--accent-soft); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Type scale. Serif for reading and titles, sans for interface. Fixed sizes; nothing in between. */
+.t-display { font: 560 40px/44px var(--serif); letter-spacing: -1px; }
+.t-h1      { font: 560 30px/36px var(--serif); letter-spacing: -.6px; }
+.t-h2      { font: 560 22px/28px var(--serif); letter-spacing: -.3px; }
+.t-h3      { font: 600 17px/24px var(--sans); letter-spacing: -.2px; }
+.t-read    { font: 400 18px/30px var(--serif); }
+.t-body    { font: 400 15px/22px var(--sans); }
+.t-small   { font: 400 13px/18px var(--sans); }
+.t-label   { font: 600 13px/16px var(--sans); letter-spacing: .1px; }
+.t-micro   { font: 600 11px/14px var(--sans); letter-spacing: .6px; text-transform: uppercase; }
+.dim  { color: var(--text-2); }
+.faint { color: var(--text-3); }
+.err  { color: var(--alarm); }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+.spacer { flex: 1; }
+.row { display: flex; align-items: center; gap: var(--s2); }
+.stack { display: flex; flex-direction: column; gap: var(--s3); }
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }

@@ -1,0 +1,99 @@
+<!doctype html>
+<!-- Scribe promo compositions. Rendered to PNG/MP4 by media-src/render.py.
+     ?mode=og (1200x630) | feature (1024x500) | cover (1600x1000) | clip (1080x1350, 12s timeline) -->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: 'Newsreader'; src: url('../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; }
+  @font-face { font-family: 'Instrument Sans'; src: url('../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2') format('woff2'); font-weight: 400 700; }
+  :root { --paper: #f6f2e9; --ink: #1b1a17; --ink2: #4f4b43; --ink3: #6b665c; --blue: #2b3fd6; --line: rgba(27,26,23,.12); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: var(--paper); overflow: hidden; }
+  body { font-family: 'Instrument Sans', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .stage { position: relative; overflow: hidden; background: var(--paper); }
+  .stage::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: radial-gradient(rgba(27,26,23,.05) 1px, transparent 1px); background-size: 6px 6px; }
+  .logo { display: flex; align-items: center; gap: .32em; font: 600 1em/1 'Newsreader', serif; letter-spacing: -.03em; }
+  h1 { font: 560 1em/1.02 'Newsreader', serif; letter-spacing: -.025em; }
+  .sub { font: 400 1em/1.45 'Instrument Sans'; color: var(--ink2); }
+  .url { font: 600 1em/1 'Instrument Sans'; color: var(--ink3); letter-spacing: .01em; }
+  .photo { position: absolute; background: #fff; padding: 2.5%; box-shadow: 0 30px 60px rgba(27,26,23,.18), 0 2px 6px rgba(27,26,23,.08); border-radius: 6px; }
+  .photo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 2px; }
+  .phone { position: absolute; border-radius: 9%/4.4%; background: #111; padding: 2.2%; box-shadow: 0 40px 80px rgba(27,26,23,.25), 0 2px 8px rgba(27,26,23,.12); }
+  .phone .scr { width: 100%; height: 100%; border-radius: 7.4%/3.5%; overflow: hidden; background: var(--paper); position: relative; }
+  .phone .scr img { display: block; width: 100%; position: absolute; left: 0; top: 0; }
+  .scan { position: absolute; left: -4%; right: -4%; height: 3px; background: var(--blue); box-shadow: 0 0 24px 6px rgba(43,63,214,.35); border-radius: 2px; }
+</style>
+</head>
+<body>
+<script src="brand.js"></script>
+<script>
+const mode = new URLSearchParams(location.search).get('mode') || 'og';
+const B = window.BRAND;
+const lockupSvg = (h, extra = '') => { const [, , w, hh] = B.lockup.vb.split(' ').map(Number);
+  return `<svg viewBox="${B.lockup.vb}" height="${h}" width="${h * w / hh}" fill="#1B1A17" ${extra}>` +
+    '<g class="scr">' + B.lockup.paths.slice(0, 6).map((d) => `<path d="${d}"/>`).join('') + '</g><g class="typ">' + B.lockup.paths.slice(6).map((d) => `<path d="${d}"/>`).join('') + '</g></svg>'; };
+const logo = (px) => `<div class="logo">${lockupSvg(px * 1.6)}</div>`;
+const S = { og: [1200, 630], feature: [1024, 500], cover: [1600, 1000], clip: [1080, 1350] }[mode];
+document.body.style.width = S[0] + 'px'; document.body.style.height = S[1] + 'px';
+
+function still(w, h, k) {
+  // Text on the left, the handwritten page and the phone (showing the note) on the right.
+  return `<div class="stage" style="width:${w}px;height:${h}px">
+    <div style="position:absolute;left:${72*k}px;top:${70*k}px">${logo(30*k)}</div>
+    <div style="position:absolute;left:${72*k}px;top:${h/2 - 120*k}px;width:${520*k}px">
+      <h1 style="font-size:${74*k}px">Handwriting in.<br>Notes out.</h1>
+      <p class="sub" style="font-size:${21*k}px;margin-top:${22*k}px;max-width:${440*k}px">Photograph a page of notes. Get clean text you can edit, copy and keep.</p>
+    </div>
+    <div class="url" style="position:absolute;left:${72*k}px;bottom:${64*k}px;font-size:${17*k}px">scribe.ayokunleoriolowo.com</div>
+    <div class="photo" style="left:${w - 560*k}px;top:${70*k}px;width:${300*k}px;height:${420*k}px;transform:rotate(-5deg)"><img src="page.jpg"></div>
+    <div class="phone" style="left:${w - 330*k}px;top:${110*k}px;width:${250*k}px;height:${540*k}px;transform:rotate(3deg)"><div class="scr"><img src="note.png"></div></div>
+  </div>`;
+}
+
+if (mode === 'og') document.body.innerHTML = still(1200, 630, 1);
+if (mode === 'feature') document.body.innerHTML = still(1024, 500, .82);
+if (mode === 'cover') document.body.innerHTML = still(1600, 1000, 1.42);
+
+if (mode === 'clip') {
+  // 12 seconds. Every animation runs on one paused timeline; render.py steps currentTime frame by frame.
+  document.body.innerHTML = `<div class="stage" style="width:1080px;height:1350px">
+    <style>
+      .a { animation-fill-mode: both; animation-timing-function: cubic-bezier(.2,.7,.2,1); animation-play-state: paused; }
+      @keyframes up { from { opacity: 0; transform: translateY(40px); } }
+      @keyframes fadeout { to { opacity: 0; transform: translateY(-30px); } }
+      @keyframes pagein { from { opacity: 0; transform: translateY(80px) rotate(-1deg); } to { opacity: 1; transform: rotate(-4deg); } }
+      @keyframes pageaside { from { transform: rotate(-4deg); } to { transform: translate(-250px, 40px) rotate(-8deg) scale(.82); opacity: .9; } }
+      @keyframes sweep { from { top: 2%; opacity: 1; } 90% { opacity: 1; } to { top: 98%; opacity: 0; } }
+      @keyframes phonein { from { opacity: 0; transform: translateY(260px) rotate(6deg); } to { opacity: 1; transform: rotate(2deg); } }
+      @keyframes scroll { to { transform: translateY(-38%); } }
+      @keyframes out { to { opacity: 0; transform: scale(.96); } }
+      @keyframes endin { from { opacity: 0; transform: translateY(24px); } }
+      @keyframes draw { from { stroke-dashoffset: 1200; } to { stroke-dashoffset: 0; } }
+      @keyframes line { from { transform: scaleX(0); } }
+      @keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+      @keyframes settle { from { opacity: 0; transform: translateY(14px); } }
+      .endmark .scr { animation: write 1.1s 10.5s cubic-bezier(.45,.05,.35,1) both; animation-play-state: paused; }
+      .endmark .typ { animation: settle .7s 11.2s cubic-bezier(.2,.7,.2,1) both; animation-play-state: paused; }
+    </style>
+    <div class="a" style="position:absolute;left:96px;top:120px;animation:up .8s .2s both, fadeout .6s 3.6s forwards;animation-play-state:paused">
+      <h1 style="font-size:104px">Handwriting in.<br>Notes out.</h1>
+    </div>
+    <div class="photo a" id="page" style="left:280px;top:430px;width:520px;height:740px;animation:pagein 1s .9s both, pageaside 1.1s 4.6s forwards;animation-play-state:paused"><img src="page.jpg">
+      <div class="scan a" style="animation:sweep 1.9s 2.4s both;animation-play-state:paused"></div></div>
+    <div class="phone a" style="left:420px;top:150px;width:520px;height:1100px;animation:phonein 1.1s 4.8s both, out .6s 10s forwards;animation-play-state:paused">
+      <div class="scr"><img class="a" src="note.png" style="animation:scroll 3.2s 6.4s both;animation-play-state:paused"></div></div>
+    <div class="a" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;animation:endin .7s 10.4s both;animation-play-state:paused">
+      <div class="logo endmark">${lockupSvg(300)}</div>
+      <div class="url" style="font-size:30px">scribe.ayokunleoriolowo.com</div>
+    </div>
+  </div>`;
+  // The page photo slides aside under the phone; drop it once the closing card appears.
+  document.querySelector('#page').animate([{ opacity: .9 }, { opacity: 0 }], { duration: 600, delay: 10000, fill: 'forwards' }).pause();
+}
+window.seek = (ms) => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = ms; } };
+window.ready = document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {})))).then(() => { seek(0); return true; });
+</script>
+</body>
+</html>

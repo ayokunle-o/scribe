@@ -1,0 +1,59 @@
+name: Build and release
+
+# Every push to main: builds the web app, deploys it to scribe.ayokunleoriolowo.com (if the Cloudflare secrets are set),
+# builds the Android APK and publishes it as the "latest" GitHub release.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - name: Deploy to Cloudflare
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
+        run: npx wrangler@4 deploy
+
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Build web app
+        run: |
+          npm ci
+          npm run build
+      - name: Create Android project
+        run: |
+          npx cap add android
+          bash android-res/apply.sh
+          npx cap sync android
+      - name: Compile APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk Scribe.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: Scribe-apk, path: Scribe.apk }
+      - name: Publish as the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest Scribe.apk --title "Scribe for Android (latest build)" \
+            --notes "Built from ${GITHUB_SHA::7}. On your phone, download Scribe.apk and open it to install. Android may ask you to allow installs from your browser once."
