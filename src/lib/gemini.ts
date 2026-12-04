@@ -67,7 +67,8 @@ export interface ReadResult {
 const SHARED = `If there is more than one image, each has a "PAGE X OF Y" label in its top-left corner. Read them strictly in that order and treat them as one continuous document.
 Physical line breaks caused by the width of the paper are not intentional: join wrapped lines into continuous sentences. Start a new paragraph only where the writer clearly started a new thought.
 If diagrams, tables or formulas are present, capture every label, number, variable and expression exactly as written, including superscripts and subscripts (write x²y, not x^2y).
-Leave the stamped "PAGE X OF Y" labels out of the text.`;
+Leave the stamped "PAGE X OF Y" labels out of the text.
+In every text field, use real line breaks: put each heading, paragraph and list item on its own line, with a blank line between paragraphs and sections. Never run a heading, its text and a list together on one line.`;
 
 const TRANSLATE = `If the notes contain words or phrases in a language other than English (including Yoruba, Igbo, Hausa, Pidgin or any other language), keep them as written and add an English translation in parentheses after each one.`;
 
@@ -147,7 +148,9 @@ async function call(path: string, key: string, init: RequestInit = {}, signal?: 
 }
 
 
-export const looksLikeKey = (k: string) => /^[A-Za-z0-9_\-]{30,60}$/.test(k.trim());
+/** A loose sanity check only (catches pasting the wrong thing). Google changes its key formats (older keys start with
+ *  "AIza", newer ones with "AQ." and contain dots), so the real test is asking Google, in listModels. */
+export const looksLikeKey = (k: string) => /^[A-Za-z0-9._\-]{20,512}$/.test(k.trim());
 
 /** Tries each model in turn when Google says a model doesn't exist for this key or is out of quota. */
 export async function readWithFallback(opts: { key: string; models: string[]; style: Style; pages: string[]; signal?: AbortSignal }): Promise<ReadResult & { model: string }> {
@@ -183,6 +186,18 @@ export async function readPages(opts: { key: string; model: string; style: Style
   return parse(raw, reason);
 }
 
+/** Gemini sometimes returns the whole Markdown note on one line ("# Title ## Section - item - item").
+ *  When a note has almost no line breaks, put them back before headings and list items. Normal notes pass through untouched. */
+export function unflatten(md: string): string {
+  if (!md || md.split('\n').length - 1 > md.length / 400) return md;
+  let s = md.replace(/\\n/g, '\n');
+  s = s.replace(/[ \t]+(#{1,6}) (?=\S)/g, '\n\n$1 ');                                        // headings
+  s = s.replace(/(^#{1,6} [^\n]*?[^\s#])[ \t]+(?=[-*] |\d+\. |\*\*)/gm, (m, h) => h.length > 90 ? m : `${h}\n\n`); // text after a short heading
+  s = s.replace(/([.!?:;)\]"’”*])[ \t]+([-*]|\d+\.) (?=\S)/g, '$1\n$2 ');                       // list items after a sentence
+  s = s.replace(/(^#{1,6} [^\n]*)\n(?=[-*] |\d+\. )/gm, '$1\n\n');
+  return s.trim();
+}
+
 /** The schema makes Gemini return JSON; this still copes with code fences or a truncated answer. */
 export function parse(raw: string, reason = ''): ReadResult {
   let s = raw.replace(/```(?:json)?/gi, '').trim();
@@ -199,7 +214,7 @@ export function parse(raw: string, reason = ''): ReadResult {
   const out: ReadResult = {
     title: str(p.title) || 'Untitled note',
     transcription: str(p.transcription),
-    organized: str(p.organized ?? p.organized_text),
+    organized: unflatten(str(p.organized ?? p.organized_text)),
     summary: arr(p.summary),
     tags: arr(p.tags).map((t) => t.toLowerCase().replace(/^#/, '')).slice(0, 6),
     unclear: str(p.unclear ?? p.confidence_notes),

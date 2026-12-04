@@ -19,7 +19,7 @@
     error = '';
     const k = key.trim();
     if (!k) { error = 'Paste your key first.'; return; }
-    if (!looksLikeKey(k)) { error = 'That doesn’t look like a Gemini key. They’re about 39 letters and numbers, often starting with “AIza”.'; return; }
+    if (!looksLikeKey(k)) { error = 'That doesn’t look like a Gemini key. Copy the whole key from Google AI Studio, with no spaces.'; return; }
     if (!ui.online) { error = 'You’re offline. Connect, then check the key.'; return; }
     busy = true;
     try {
@@ -45,7 +45,7 @@
       <li><span class="n">3</span><span>Copy the key and paste it below.</span></li>
     </ol>
   {/if}
-  <Field label="Gemini API key" bind:value={key} type={show ? 'text' : 'password'} placeholder="AIza…" mono icon="key" {error}
+  <Field label="Gemini API key" bind:value={key} type={show ? 'text' : 'password'} placeholder="Paste your key" mono icon="key" {error}
     autocomplete="off" hint="Stored only on this device. Sent only to Google.">
     {#snippet trailing()}
       <IconButton icon={show ? 'eye' : 'lock-simple'} label={show ? 'Hide key' : 'Show key'} size={36} onclick={() => (show = !show)} />
