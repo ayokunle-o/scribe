@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Add pages (scan, photo, upload, drop or paste), put them in order, fix any that need it, pick a style, read.
+  // Add pages (scan, take a picture, upload, drop or paste), put them in order, fix any that need it, pick a style, read.
   import { onMount } from 'svelte';
   import TopBar from '../components/TopBar.svelte';
   import CropEditor from '../components/CropEditor.svelte';
@@ -73,8 +73,8 @@
   async function doScan() {
     const r = await scan(room);
     if (r.ok) add(r.images);
-    else if (r.reason === 'unavailable') { canScan = false; ui.snack('The scanner isn’t available on this phone. Use Take photo instead.'); }
-    else if (r.reason === 'failed') ui.snack('The scanner closed unexpectedly. Try again, or use Take photo.');
+    else if (r.reason === 'unavailable') { canScan = false; ui.snack('The scanner isn’t available on this phone. Use Take a picture instead.'); }
+    else if (r.reason === 'failed') ui.snack('The scanner closed unexpectedly. Try again, or use Take a picture.');
   }
   function drop(e: DragEvent) {
     e.preventDefault(); dragOver = false;
@@ -113,9 +113,9 @@
       <div class="adds">
         {#if canScan}
           <Button variant="primary" size="lg" icon="scan" full onclick={doScan}>Scan pages</Button>
-          <Button variant="secondary" size="lg" icon="images" full onclick={() => fileInput?.click()}>Choose from photos</Button>
+          <Button variant="secondary" size="lg" icon="images" full onclick={() => fileInput?.click()}>Choose pictures</Button>
         {:else}
-          <Button variant="primary" size="lg" icon="camera" full onclick={() => camInput?.click()}>Take a photo</Button>
+          <Button variant="primary" size="lg" icon="camera" full onclick={() => camInput?.click()}>Take a picture</Button>
           <Button variant="secondary" size="lg" icon="images" full onclick={() => fileInput?.click()}>Choose images</Button>
         {/if}
       </div>
@@ -151,8 +151,8 @@
               {#if adding}<Spinner size={22} label="Adding pages" />
               {:else}
                 {#if canScan}<Button variant="ghost" size="sm" icon="scan" onclick={doScan}>Scan</Button>
-                {:else}<Button variant="ghost" size="sm" icon="camera" onclick={() => camInput?.click()}>Photo</Button>{/if}
-                <Button variant="ghost" size="sm" icon="images" onclick={() => fileInput?.click()}>{canScan ? 'Photos' : 'Images'}</Button>
+                {:else}<Button variant="ghost" size="sm" icon="camera" onclick={() => camInput?.click()}>Camera</Button>{/if}
+                <Button variant="ghost" size="sm" icon="images" onclick={() => fileInput?.click()}>Pictures</Button>
               {/if}
             </div>
           </li>

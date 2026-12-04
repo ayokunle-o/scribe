@@ -1,6 +1,6 @@
 # Scribe
 
-Handwriting in. Notes out. Photograph handwritten pages; Gemini reads them and Scribe gives back clean notes you can edit, copy and keep.
+Handwriting in. Notes out. Take pictures of handwritten pages; Gemini reads them and Scribe gives back clean notes you can edit, copy and keep.
 Everything is stored on the device. Each user brings their own free Gemini key.
 
 - Web app: https://scribe.ayokunleoriolowo.com

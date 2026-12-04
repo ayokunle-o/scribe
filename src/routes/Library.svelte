@@ -50,7 +50,7 @@
     <section class="empty" aria-labelledby="e-title">
       <PageArt size={260} />
       <h1 id="e-title" class="t-h1">No notes yet</h1>
-      <p class="t-body dim">Photograph a page of handwriting and Scribe turns it into a note here.</p>
+      <p class="t-body dim">Take a picture of a handwritten page and Scribe turns it into a note here.</p>
       <Button variant="primary" size="lg" icon="camera" onclick={() => ui.go('new')}>Read your first page</Button>
     </section>
   {:else}

@@ -22,7 +22,7 @@
       <div class="art"><PageArt size={340} /></div>
       <div class="copy">
         <h1 id="w-title" class="t-display">Handwriting in.<br />Notes out.</h1>
-        <p class="t-read dim">Photograph a page of notes. Scribe reads the handwriting and gives you clean text you can edit, copy and keep.</p>
+        <p class="t-read dim">Take a picture of your handwritten notes. Scribe reads them and gives you clean text you can edit, copy and keep.</p>
       </div>
       <div class="cta">
         <Button variant="primary" size="lg" full onclick={() => (step = 2)}>Get started</Button>

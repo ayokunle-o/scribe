@@ -161,7 +161,7 @@
   <Card label="About">
     <div class="sec about">
       <Logo size={40} />
-      <p class="t-body dim">Version {__VERSION__}. Turns photos of handwritten pages into notes you can edit, copy and keep.</p>
+      <p class="t-body dim">Version {__VERSION__}. Turns pictures of handwritten pages into notes you can edit, copy and keep.</p>
       <p class="t-small dim">
         <b>Privacy.</b> Notes, page images and your key stay on this device. When you read a page, the images go from here to Google’s Gemini API
         under <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Google’s terms</a>. Scribe has no server, no account and no analytics.

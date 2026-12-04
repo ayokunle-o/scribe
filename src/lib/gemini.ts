@@ -49,7 +49,7 @@ export const ERROR_COPY: Record<GeminiErrorKind, { title: string; body: string }
   busy: { title: 'Gemini is busy', body: 'Google’s servers didn’t answer this time. Try again in a moment.' },
   offline: { title: 'You’re offline', body: 'Reading handwriting needs a connection. Your pages are saved; try again when you’re back online.' },
   blocked: { title: 'Gemini declined to read this', body: 'Its safety filter stopped the request. Try fewer pages, or a different style.' },
-  unreadable: { title: 'Nothing came back', body: 'Gemini returned no usable text. Try clearer photos, better light, or one page at a time.' },
+  unreadable: { title: 'Nothing came back', body: 'Gemini returned no usable text. Try clearer pictures, better light, or one page at a time.' },
   'too-big': { title: 'Too much in one go', body: 'Split the pages into smaller batches and try again.' },
   cancelled: { title: 'Stopped', body: 'Nothing was sent to your notes.' },
   unknown: { title: 'Something went wrong', body: 'Try again. If it keeps happening, the details below will help.' },
