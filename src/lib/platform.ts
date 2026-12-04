@@ -89,3 +89,27 @@ export async function copyText(text: string): Promise<boolean> {
 function blobToB64(b: Blob): Promise<string> {
   return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] ?? ''); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
 }
+
+/* ---------- Android back button and back gesture ---------- */
+
+/** Back steps through Scribe the way the on-screen Back does: it closes whatever is open on top (a dialog, menu,
+ *  the crop editor, the page viewer), otherwise goes back one screen (through each screen's own Back, so unsaved-edit
+ *  checks still apply). Only on the home screen does it leave, and then it sends Scribe to the background, not closes it. */
+/** One step back. Returns false when there's nothing left to go back to (the home screen). */
+export function backStep(): boolean {
+  const overlay = document.querySelector('[role="dialog"], [role="menu"]');
+  if (overlay) {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    return true;
+  }
+  const back = document.querySelector<HTMLButtonElement>('button[aria-label="Back"]:not(:disabled)');
+  if (back) { back.click(); return true; }
+  return false;
+}
+
+export async function handleHardwareBack() {
+  (window as any).__scribeBack = backStep; // used by test/e2e.py to check the same steps in a browser
+  if (!native) return;
+  const { App } = await import('@capacitor/app');
+  await App.addListener('backButton', () => { if (!backStep()) App.minimizeApp(); });
+}

@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { store } from './lib/store.svelte';
   import { ui, applyTheme } from './lib/ui.svelte';
+  import { handleHardwareBack } from './lib/platform';
   import Snackbar from './ui/Snackbar.svelte';
   import Spinner from './ui/Spinner.svelte';
   import Notice from './ui/Notice.svelte';
@@ -12,7 +13,7 @@
   import Settings from './routes/Settings.svelte';
   import Welcome from './routes/Welcome.svelte';
 
-  onMount(() => { store.load(); });
+  onMount(() => { store.load(); handleHardwareBack(); });
 
   // Theme follows the setting, and the system when set to System.
   $effect(() => {

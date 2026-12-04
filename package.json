@@ -22,6 +22,7 @@
   "dependencies": {
     "@capacitor-mlkit/document-scanner": "^8.2.2",
     "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.3",
     "@capacitor/filesystem": "^8.1.6",
     "@capacitor/ios": "^8.6.3",
