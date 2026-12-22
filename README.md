@@ -3,6 +3,8 @@
 Handwriting in. Notes out. Take pictures of handwritten pages; Gemini reads them and Scribe gives back clean notes you can edit, copy and keep.
 Everything is stored on the device. Each user brings their own free Gemini key.
 
+I designed Scribe and made the product decisions. The code was written with Claude, and I tested and refined it through real use.
+
 - Web app: https://scribe.ayokunleoriolowo.com
 - Android: https://github.com/ayokunle-o/scribe/releases/latest
 
@@ -31,7 +33,7 @@ npm run build      # web app into dist/
 | `src/lib/backup.ts` | Backup files (reads Scribe 1 exports too) |
 | `public/sw.js` | Offline support and the share target |
 | `brand/` | Logo and icon sources (SVG) |
-| `android-res/` | Android icons, splash, signing key, `apply.sh` |
+| `android-res/` | Android icons, splash and `apply.sh`, which sets up signing (the key itself is a GitHub secret) |
 | `media-src/` | Promo graphics and portfolio clip, rendered from `promo.html` by `render.py` |
 | `test/e2e.py` | End-to-end run with Gemini mocked; saves screenshots of every state |
 

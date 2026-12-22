@@ -1,7 +1,7 @@
 name: Build and release
 
 # Every push to main: builds the web app, deploys it to scribe.ayokunleoriolowo.com (if the Cloudflare secrets are set),
-# builds the Android APK and publishes it as the "latest" GitHub release.
+# builds the Android APK and publishes it as the "latest" GitHub release (if the Android signing secrets are set).
 on:
   push:
     branches: [main]
@@ -29,6 +29,9 @@ jobs:
 
   apk:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -51,9 +54,10 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: Scribe-apk, path: Scribe.apk }
       - name: Publish as the "latest" release
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest Scribe.apk --title "Scribe for Android (latest build)" \
-            --notes "Built from ${GITHUB_SHA::7}. On your phone, download Scribe.apk and open it to install. Android may ask you to allow installs from your browser once."
+            --notes "Built from ${GITHUB_SHA::7}. On your phone, download Scribe.apk and open it to install. Android may ask you to allow installs from your browser once. If an older Scribe on your phone will not update: in Scribe, open Settings and save a backup, uninstall Scribe, install this version, then restore the backup."

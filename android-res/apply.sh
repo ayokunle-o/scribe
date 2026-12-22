@@ -10,23 +10,25 @@ find "$app/res" -name 'splash.png' -delete || true
 cp -r "$here/res/." "$app/res/"
 
 gradle="$here/../android/app/build.gradle"
-# Sign every build with the same key (kept in this repo) so a new version installs over the old one.
-if [ ! -f "$here/debug.keystore" ]; then
-  keytool -genkeypair -v -keystore "$here/debug.keystore" -storepass android -alias androiddebugkey -keypass android \
-    -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Scribe,O=Ayokunle Oriolowo,C=NG" >/dev/null 2>&1
-  echo "Created android-res/debug.keystore. Commit it, or updates won't install over earlier builds."
-fi
-if ! grep -q "scribe-signing" "$gradle"; then
-  cat >> "$gradle" <<'GRADLE'
+# Signing. The key never lives in this repo: the build gets it from two GitHub secrets (ANDROID_KEYSTORE_BASE64 and
+# ANDROID_KEYSTORE_PASSWORD). Every published build uses that same key, so a new version installs over the old one.
+# Without the secrets (a fork, or a local build) Gradle signs with its own throwaway debug key.
+if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+  : "${ANDROID_KEYSTORE_PASSWORD:?ANDROID_KEYSTORE_PASSWORD is missing}"
+  store="$here/../android/app/scribe.keystore"
+  printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$store"
+  keytool -list -keystore "$store" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias scribe >/dev/null
+  if ! grep -q "scribe-signing" "$gradle"; then
+    cat >> "$gradle" <<'GRADLE'
 
-// scribe-signing: fixed key so updates install over the previous version
+// scribe-signing: the private key and its password come from the environment
 android {
     signingConfigs {
         debug {
-            storeFile file("../../android-res/debug.keystore")
-            storePassword "android"
-            keyAlias "androiddebugkey"
-            keyPassword "android"
+            storeFile file("scribe.keystore")
+            storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            keyAlias "scribe"
+            keyPassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
         }
     }
     buildTypes {
@@ -34,6 +36,7 @@ android {
     }
 }
 GRADLE
+  fi
 fi
 # Each build gets a higher version (the GitHub run number), so Android treats it as an update.
 if [ -n "${GITHUB_RUN_NUMBER:-}" ]; then
