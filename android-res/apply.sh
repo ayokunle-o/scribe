@@ -15,9 +15,16 @@ gradle="$here/../android/app/build.gradle"
 # Without the secrets (a fork, or a local build) Gradle signs with its own throwaway debug key.
 if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
   : "${ANDROID_KEYSTORE_PASSWORD:?ANDROID_KEYSTORE_PASSWORD is missing}"
+  # A secret pasted with a trailing line break is still the right password.
+  ANDROID_KEYSTORE_PASSWORD="$(printf '%s' "$ANDROID_KEYSTORE_PASSWORD" | tr -d '[:space:]')"
+  export ANDROID_KEYSTORE_PASSWORD
   store="$here/../android/app/scribe.keystore"
   printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$store"
-  keytool -list -keystore "$store" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias scribe >/dev/null
+  if ! check="$(keytool -list -keystore "$store" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias scribe 2>&1)"; then
+    echo "The signing key did not open. Check the two ANDROID_KEYSTORE secrets." >&2
+    echo "$check" >&2
+    exit 1
+  fi
   if ! grep -q "scribe-signing" "$gradle"; then
     cat >> "$gradle" <<'GRADLE'
 
@@ -26,9 +33,9 @@ android {
     signingConfigs {
         debug {
             storeFile file("scribe.keystore")
-            storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")?.trim()
             keyAlias "scribe"
-            keyPassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            keyPassword System.getenv("ANDROID_KEYSTORE_PASSWORD")?.trim()
         }
     }
     buildTypes {
